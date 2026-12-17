@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AddressLink } from "@/app/components/address-link";
 import { fetchPartyBySlug, fetchPartyRsvps } from "@/lib/api-client";
@@ -49,6 +50,12 @@ export default async function TwentyEighthBirthdayPage() {
   return (
     <article className={styles.invitation} aria-labelledby="birthday-title">
       <div className={styles.copy}>
+        <Link
+          href="/invitations"
+          className="mb-6 inline-block text-sm underline underline-offset-4"
+        >
+          <span aria-hidden="true">← </span>Back to invitations
+        </Link>
         <h1 id="birthday-title">{party.name}</h1>
         <p className={styles.description}>{party.description}</p>
 
