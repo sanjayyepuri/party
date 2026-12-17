@@ -122,7 +122,7 @@ describe("InvitationsPage", () => {
     const thumbnail = birthday.querySelector<HTMLElement>(
       ".bg-black.text-white"
     );
-    expect(thumbnail).toBeInTheDocument();
+    expect(thumbnail).toHaveClass("justify-start", "text-left");
     expect(
       within(thumbnail!).getByRole("heading", {
         name: "My twenty-eighth birthday",
