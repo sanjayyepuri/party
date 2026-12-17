@@ -1,0 +1,73 @@
+:global(body):has(.invitation) {
+  overflow: hidden;
+  background: #000;
+}
+
+:global(main):has(.invitation) {
+  visibility: hidden;
+}
+
+.invitation {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: safe center;
+  overflow: auto;
+  visibility: visible;
+  background: #000;
+  color: #fff;
+  padding: clamp(1.5rem, 8vw, 7rem);
+  font:
+    400 1rem / 1.6 system-ui,
+    sans-serif;
+}
+
+.copy {
+  width: min(100%, 35rem);
+  margin-inline: auto;
+}
+
+.copy h1 {
+  font-size: clamp(1.65rem, 5vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin-top: 1rem;
+  white-space: pre-line;
+}
+
+.details {
+  margin-block: clamp(2.75rem, 9vh, 5rem) 2rem;
+}
+
+.response {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(2.75rem, 9vh, 5rem);
+}
+
+.response :global(.border-black) {
+  border-color: #aaa;
+}
+
+.response :global(.text-black) {
+  color: #fff;
+}
+
+.response button:hover:not(:disabled) {
+  background: #222;
+}
+
+.response button:disabled {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+.response button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
