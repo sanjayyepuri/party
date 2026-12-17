@@ -51,6 +51,14 @@ beforeEach(() => {
   jest.mocked(fetchPartyRsvps).mockResolvedValue([guest]);
 });
 
+it("links back to the invitation list", async () => {
+  render(await TwentyEighthBirthdayPage());
+
+  expect(
+    screen.getByRole("link", { name: "Back to invitations" })
+  ).toHaveAttribute("href", "/invitations");
+});
+
 it("uses authenticated party data and creates an RSVP only on response", async () => {
   render(await TwentyEighthBirthdayPage());
   expect(fetchPartyBySlug).toHaveBeenCalledWith("twenty-eighth-birthday");
