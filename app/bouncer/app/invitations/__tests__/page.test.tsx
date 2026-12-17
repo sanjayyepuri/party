@@ -3,9 +3,10 @@
  * Tests party list rendering, links, loading/error states, and authentication
  */
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { redirect } from "next/navigation";
 import InvitationsPage from "../page";
+import birthdayStyles from "../../parties/twenty-eighth-birthday/invitation.module.css";
 
 // Mock dependencies
 jest.mock("next/navigation", () => ({
@@ -94,6 +95,46 @@ describe("InvitationsPage", () => {
 
     headers.mockResolvedValue(new Headers());
     auth.api.getSession.mockResolvedValue(mockSession);
+  });
+
+  it.each([
+    ["upcoming highlight", "2099-12-20T02:00:00Z"],
+    ["past card", "2020-12-20T02:00:00Z"],
+  ])("uses the birthday design in the %s", async (_, time) => {
+    const { fetchParties } = require("@/lib/api-client");
+    fetchParties.mockResolvedValue([
+      ...mockParties,
+      {
+        ...mockParties[0],
+        party_id: "birthday",
+        name: "My twenty-eighth birthday",
+        slug: "twenty-eighth-birthday",
+        time,
+      },
+    ]);
+
+    render(await InvitationsPage());
+
+    const birthday = screen.getByRole("link", {
+      name: /My twenty-eighth birthday/,
+    });
+    expect(birthday).toHaveAttribute("href", "/parties/twenty-eighth-birthday");
+    const thumbnail = birthday.querySelector<HTMLElement>(
+      ".bg-black.text-white"
+    );
+    expect(thumbnail).toHaveClass("justify-start", "text-left");
+    expect(
+      within(thumbnail!).getByRole("heading", {
+        name: "My twenty-eighth birthday",
+      })
+    ).toHaveClass(birthdayStyles.systemTypography);
+    expect(within(thumbnail!).getByRole("time")).toHaveClass(
+      birthdayStyles.systemTypography
+    );
+    const otherParty = screen.getByRole("link", { name: /Summer BBQ/ });
+    expect(
+      otherParty.querySelector(".bg-black.text-white")
+    ).not.toBeInTheDocument();
   });
 
   it("redirects to home page when user is not authenticated", async () => {

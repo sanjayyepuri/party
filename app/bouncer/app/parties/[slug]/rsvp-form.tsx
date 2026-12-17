@@ -32,23 +32,33 @@ const defaultCopy: RsvpFormCopy = {
 
 interface RsvpFormProps {
   partyId: string;
+  // When supplied, use the server's read result and create only on response.
+  initialRsvp?: Rsvp | null;
   variant?: "default" | "monochrome";
   copy?: Partial<RsvpFormCopy>;
 }
 
 export function RsvpForm({
   partyId,
+  initialRsvp,
   variant = "default",
   copy,
 }: RsvpFormProps) {
   const labels = { ...defaultCopy, ...copy };
-  const [rsvp, setRsvp] = useState<Rsvp | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [rsvp, setRsvp] = useState<Rsvp | null>(initialRsvp ?? null);
+  const [isLoading, setIsLoading] = useState(initialRsvp === undefined);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Fetch RSVP data on mount
   useEffect(() => {
+    if (initialRsvp !== undefined) {
+      setRsvp(initialRsvp);
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
+
     async function loadRsvp() {
       setIsLoading(true);
       setError(null);
@@ -63,22 +73,26 @@ export function RsvpForm({
     }
 
     loadRsvp();
-  }, [partyId, labels.loadError]);
+  }, [partyId, initialRsvp, labels.loadError]);
 
   const handleStatusChange = async (newStatus: string) => {
-    if (!rsvp || newStatus === rsvp.status) {
-      return; // No change needed
+    if ((!rsvp && initialRsvp === undefined) || newStatus === rsvp?.status) {
+      return;
     }
 
     setIsUpdating(true);
     setError(null);
 
     try {
-      const updatedRsvp = await updateRsvpClient({
-        rsvp_id: rsvp.rsvp_id,
-        status: newStatus,
-      });
-      setRsvp(updatedRsvp);
+      const currentRsvp = rsvp ?? (await fetchRsvpClient(partyId));
+      setRsvp(currentRsvp);
+      if (currentRsvp.status !== newStatus) {
+        const updatedRsvp = await updateRsvpClient({
+          rsvp_id: currentRsvp.rsvp_id,
+          status: newStatus,
+        });
+        setRsvp(updatedRsvp);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : labels.updateError);
     } finally {
@@ -142,7 +156,7 @@ export function RsvpForm({
     return "text-gray-400";
   };
 
-  const hasUnrecoverableError = error && !rsvp;
+  const hasUnrecoverableError = error && !rsvp && initialRsvp === undefined;
   const isDisabled = isLoading || isUpdating || hasUnrecoverableError;
   const isMonochrome = variant === "monochrome";
 
