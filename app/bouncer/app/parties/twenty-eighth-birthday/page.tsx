@@ -68,7 +68,6 @@ export default async function TwentyEighthBirthdayPage() {
           {!party.description.toLowerCase().includes("around 9 or 10 pm") && (
             <p>{arrivalWindow}</p>
           )}
-          <p>Augurs Well, East Village</p>
           <p>
             <AddressLink location={party.location} />
           </p>

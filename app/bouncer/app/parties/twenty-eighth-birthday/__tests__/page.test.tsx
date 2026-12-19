@@ -59,6 +59,24 @@ it("links back to the invitation list", async () => {
   ).toHaveAttribute("href", "/invitations");
 });
 
+it("uses the updated address and description without adding a venue", async () => {
+  const updatedParty = {
+    ...party,
+    location: "60 Duffield Street, Apt. 7M, Brooklyn, NY 11201",
+    description:
+      "Start at my place at 9 PM. We'll head to Augurs Well afterwards.",
+  };
+  jest.mocked(fetchPartyBySlug).mockResolvedValue(updatedParty);
+
+  render(await TwentyEighthBirthdayPage());
+
+  expect(screen.getByText(updatedParty.description)).toBeInTheDocument();
+  expect(screen.getAllByText(/Augurs Well/)).toHaveLength(1);
+  expect(
+    screen.getByRole("button", { name: updatedParty.location })
+  ).toBeInTheDocument();
+});
+
 it("uses authenticated party data and creates an RSVP only on response", async () => {
   render(await TwentyEighthBirthdayPage());
   expect(fetchPartyBySlug).toHaveBeenCalledWith("twenty-eighth-birthday");
