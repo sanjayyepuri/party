@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { step, stops, type Stop } from "./tour";
 import styles from "./gallery.module.css";
 
-import { createViewer, type Status } from "./viewer";
+import { createViewer, galleryAssets, type Status } from "./viewer";
 
 function SplatScene({ stop, reset }: { stop: Stop; reset: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -77,7 +77,7 @@ function SplatScene({ stop, reset }: { stop: Stop; reset: number }) {
         <div
           className={styles.still}
           style={{
-            backgroundImage: `url(/lantern-local/${stop.name.toLowerCase()}.webp)`,
+            backgroundImage: `url(${galleryAssets}/${stop.name.toLowerCase()}.webp)`,
           }}
         >
           <p className={styles.message}>Still view · WebGL 2 unavailable</p>

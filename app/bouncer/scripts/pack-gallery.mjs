@@ -1,5 +1,5 @@
 // Usage: node scripts/pack-gallery.mjs /path/to/trusted/Splat-H
-// All output, including the evaluation stills, is private.
+// Only publish the four packed binaries and eight fallback WebPs. Keep source files offline.
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";

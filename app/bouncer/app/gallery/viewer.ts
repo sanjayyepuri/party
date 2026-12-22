@@ -1,6 +1,11 @@
 import { pose, walk, type Stop, type Pose, type Gaze } from "./tour";
 import { renderer } from "./renderer";
 
+// The packed model and stills are versioned together. The source PLY stays offline.
+export const galleryAssets =
+  process.env.NEXT_PUBLIC_GALLERY_ASSETS ??
+  "https://ri6kiujab4xsgcfr.public.blob.vercel-storage.com/h-v1";
+
 export type Status = "loading" | "ready" | "failed" | "still";
 
 export function createViewer(
@@ -38,7 +43,7 @@ export function createViewer(
       ? "mobile"
       : "full";
   async function fetchData(name: string) {
-    const response = await fetch(`/lantern-local/${name}.bin`, { signal });
+    const response = await fetch(`${galleryAssets}/${name}.bin`, { signal });
     if (!response.ok) throw Error("Gallery unavailable");
     return response.arrayBuffer();
   }
