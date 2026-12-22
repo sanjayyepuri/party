@@ -2,6 +2,8 @@
 
 Deploy the Next.js app normally. The public viewer loads its versioned files directly from Vercel Blob. No model build, write token or source directory is required at runtime.
 
+The viewer uses all 1,462,587 H splats on displays that support the packed texture dimensions, including phones. The full model downloads about 47 MB of geometry and 70 MB of view-dependent color. The smaller model is reserved for devices whose texture limit cannot fit the full export. Every pose renders at display resolution with a fresh depth sort. WebGL uses an RGBA16F accumulation buffer where supported.
+
 To test a new H export locally, run these commands from `app/bouncer` with the trusted private source directory available.
 
 ```sh

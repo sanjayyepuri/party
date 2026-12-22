@@ -1,5 +1,5 @@
 import { pose, walk, type Stop, type Pose, type Gaze } from "./tour";
-import { renderer } from "./renderer";
+import { renderer, modelFor } from "./renderer";
 
 // The packed model and stills are versioned together. The source PLY stays offline.
 export const galleryAssets =
@@ -36,12 +36,7 @@ export function createViewer(
     view: Pose | undefined,
     animation = 0,
     gaze: Gaze | undefined;
-  const model =
-    matchMedia("(pointer: coarse)").matches ||
-    Math.min(innerWidth, innerHeight) < 600 ||
-    gl.getParameter(gl.MAX_TEXTURE_SIZE) < 6144
-      ? "mobile"
-      : "full";
+  const model = modelFor(gl.getParameter(gl.MAX_TEXTURE_SIZE));
   async function fetchData(name: string) {
     const response = await fetch(`${galleryAssets}/${name}.bin`, { signal });
     if (!response.ok) throw Error("Gallery unavailable");
@@ -52,7 +47,7 @@ export function createViewer(
       const data = await fetchData(model);
       if (signal.aborted) return;
       scene.load(data);
-      if (view) scene.render(view, false);
+      if (view) scene.render(view);
     } catch (error) {
       if (!signal.aborted) {
         console.error(error);
@@ -65,7 +60,7 @@ export function createViewer(
       const detail = await fetchData(model + "-sh");
       if (signal.aborted) return;
       scene.detail(detail);
-      if (view) scene.render(view, !!animation);
+      if (view) scene.render(view);
     } catch (error) {
       if (!signal.aborted) console.warn(error);
     }
@@ -77,7 +72,7 @@ export function createViewer(
   function resize() {
     if (!active || !view) return;
     view = { ...view, focal: target(active).focal };
-    scene.render(view, !!animation);
+    scene.render(view);
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -101,7 +96,7 @@ export function createViewer(
         const t = duration ? Math.min(1, (now - start) / duration) : 1;
         view = walk(from, to, t, gaze);
         animation = t < 1 ? requestAnimationFrame(tick) : 0;
-        scene.render(view, !!animation);
+        scene.render(view);
       }
       tick(start);
     },
@@ -114,7 +109,7 @@ export function createViewer(
         pitch: Math.max(-89, Math.min(89, view.pitch + y * speed)),
       };
       view = { ...view, ...gaze };
-      scene.render(view, !!animation);
+      scene.render(view);
     },
     dispose() {
       controller.abort();

@@ -3,12 +3,32 @@ import { axes, type Pose } from "./tour";
 import { sortWorker, type SortView } from "./sort";
 
 type Frame = SortView & {
-  early: boolean;
   width: number;
   height: number;
   focal: number;
 };
 type Result = { view: Frame; order: Uint32Array };
+
+// The full H export occupies 256 records per row, 12 texels per SH record.
+export function modelFor(maxTextureSize: number) {
+  return maxTextureSize >= Math.ceil(1462587 / 256) ? "full" : "mobile";
+}
+
+export function frameFor(
+  view: Pose,
+  w: number,
+  h: number,
+  scale: number
+): Frame {
+  return {
+    ...axes(view),
+    width: Math.round(w * scale),
+    height: Math.round(h * scale),
+    focal: view.focal * scale,
+    limitX: w / (2 * view.focal),
+    limitY: h / (2 * view.focal),
+  };
+}
 
 export function renderer(
   canvas: HTMLCanvasElement,
@@ -82,15 +102,37 @@ export function renderer(
     pending = true;
     worker.postMessage(view);
   }
-  let sorted: Frame | undefined;
-  let instances = 0;
-  function draw(view: Frame) {
+  // Match Walk.html: blend the many low-opacity layers in half precision,
+  // then convert the completed frame to the display's color format once.
+  const floating =
+    gl.getExtension("EXT_color_buffer_float") ||
+    gl.getExtension("EXT_color_buffer_half_float");
+  const target = floating ? gl.createFramebuffer() : null;
+  const color = target ? gl.createRenderbuffer() : null;
+  let useFloat = false;
+  let width = 0,
+    height = 0;
+  function draw(view: Frame, order: Uint32Array) {
     const { width: w, height: h } = view;
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
+    if (width !== w || height !== h) {
+      width = canvas.width = w;
+      height = canvas.height = h;
+      if (target && color) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, color);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA16F, w, h);
+        gl.framebufferRenderbuffer(
+          gl.FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.RENDERBUFFER,
+          color
+        );
+        useFloat =
+          gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      }
       gl.viewport(0, 0, w, h);
     }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, useFloat ? target : null);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform3fv(eye, view.eye);
     gl.uniform3fv(front, view.front);
@@ -98,15 +140,28 @@ export function renderer(
     gl.uniform3fv(up, view.up);
     gl.uniform2f(size, w, h);
     gl.uniform1f(focal, view.focal);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, instances);
+    gl.bufferData(gl.ARRAY_BUFFER, order, gl.STREAM_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, order.length);
+    if (useFloat) {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.blitFramebuffer(
+        0,
+        0,
+        w,
+        h,
+        0,
+        0,
+        w,
+        h,
+        gl.COLOR_BUFFER_BIT,
+        gl.NEAREST
+      );
+    }
     onDraw();
   }
   worker.onmessage = ({ data: { view, order } }: MessageEvent<Result>) => {
-    gl.bufferData(gl.ARRAY_BUFFER, order, gl.STREAM_DRAW);
-    instances = order.length;
-    sorted = view;
     pending = false;
-    if (!view.early && !queued?.early) draw(view);
+    draw(view, order);
     if (queued) {
       request(queued);
       queued = undefined;
@@ -189,42 +244,16 @@ export function renderer(
       upload(data, true);
       gl.uniform1i(uniform("detail"), 1);
     },
-    render(view: Pose, moving: boolean) {
-      if (!count || !canvas.clientWidth || !canvas.clientHeight) return;
+    render(view: Pose) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
-      const scale = Math.min(
-        devicePixelRatio,
-        Math.sqrt((moving ? 550000 : 2100000) / (w * h))
-      );
-      // Sort slightly beyond the edges so nearby poses can reuse the last
-      // order while the worker prepares the next one. A large turn waits
-      // for fresh visibility, and every stop gets an exact final sort.
-      const margin = moving ? 0.24 : 0;
-      const frame = {
-        ...axes(view),
-        early: false,
-        width: Math.round(w * scale),
-        height: Math.round(h * scale),
-        focal: view.focal * scale,
-        limitX: w / (2 * view.focal) + margin,
-        limitY: h / (2 * view.focal) + margin,
-      };
-      if (moving && sorted) {
-        const { front: facing, eye: origin } = sorted;
-        const dot = frame.front.reduce((sum, x, i) => sum + x * facing[i], 0);
-        if (
-          dot > 0.994 &&
-          Math.hypot(...frame.eye.map((x, i) => x - origin[i])) < 0.22
-        ) {
-          frame.early = true;
-          draw(frame);
-        }
-      }
-      request(frame);
+      if (!count || !w || !h) return;
+      request(frameFor(view, w, h, devicePixelRatio));
     },
     dispose() {
       worker.terminate();
+      gl.deleteRenderbuffer(color);
+      gl.deleteFramebuffer(target);
       gl.deleteTexture(geometry);
       gl.deleteTexture(coeffs);
       gl.deleteBuffer(buffer);
