@@ -66,16 +66,28 @@ export function createViewer(
     }
   }
   void load();
+  // Keep the camera framed on the visible viewport. Only the canvas
+  // extends beneath Safari's toolbars, with equal margins on both sides.
+  const viewport = canvas.parentElement!;
+  function centerCanvas() {
+    const x = (canvas.clientWidth - viewport.clientWidth) / 2;
+    const y = (canvas.clientHeight - viewport.clientHeight) / 2;
+    if ((x > 0 || y > 0) && (scrollX !== x || scrollY !== y)) {
+      window.scrollTo(x, y);
+    }
+  }
   function target(stop: Stop) {
-    return pose(stop, canvas.clientWidth, canvas.clientHeight);
+    return pose(stop, viewport.clientWidth, viewport.clientHeight);
   }
   function resize() {
+    centerCanvas();
     if (!active || !view) return;
     view = { ...view, focal: target(active).focal };
     scene.render(view);
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  window.addEventListener("scroll", centerCanvas, { passive: true, signal });
   return {
     show(stop: Stop) {
       cancelAnimationFrame(animation);

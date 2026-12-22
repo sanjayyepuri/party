@@ -1,4 +1,4 @@
-/* Safari samples the page background for its own toolbar areas. */
+/* Loading color until the first splat frame is ready. */
 html:has(.gallery) {
   background: #aa9982;
 }
@@ -21,7 +21,6 @@ body:has(.gallery) main :is(aside, footer, h1):not(.gallery *) {
   position: fixed;
   inset: 0;
   overflow: hidden;
-
   color: white;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   user-select: none;
@@ -181,4 +180,35 @@ body:has(.gallery) main :is(aside, footer, h1):not(.gallery *) {
 }
 .gallery:fullscreen {
   background: #aa9982;
+}
+
+/* Safari tints fixed layers at the screen edges. Give the document real
+   scene content beyond each edge, with only the controls fixed in place. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: browser) {
+    body:has(.gallery) {
+      overflow: visible;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+    .gallery {
+      position: absolute;
+      width: 100vw;
+      height: 100dvh;
+      overflow: visible;
+    }
+    .frame {
+      /* Room for the side controls and top/bottom toolbars on either side. */
+      width: calc(100% + 192px);
+      height: calc(100% + 256px);
+    }
+    .gallery nav,
+    .gallery h1,
+    .gallery .fullscreen,
+    .hint,
+    .message,
+    .still {
+      position: fixed;
+    }
+  }
 }

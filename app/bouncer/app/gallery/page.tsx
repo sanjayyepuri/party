@@ -11,7 +11,7 @@ export const metadata = {
   description:
     "Walk through a 3D gallery built around Lantern Alley, a darkroom print by Sanjay.",
 };
-export const viewport = { viewportFit: "cover" };
+export const viewport = { viewportFit: "cover", minimumScale: 1 };
 
 export default function Page() {
   return <Gallery />;
