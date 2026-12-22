@@ -6,3 +6,6 @@ target/
 .vercel/
 .next/
 node_modules/
+
+# Private gallery renders
+app/bouncer/public/lantern-local/

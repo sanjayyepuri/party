@@ -1,0 +1,165 @@
+body:has(.gallery) {
+  margin: 0;
+  max-width: none;
+  overflow: hidden;
+}
+body:has(.gallery) main {
+  margin: 0;
+  padding: 0;
+}
+body:has(.gallery) main :is(aside, footer, h1):not(.gallery *) {
+  display: none;
+}
+.gallery {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #181715;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  width: 100%;
+  height: 100%;
+}
+.frame:active {
+  cursor: grabbing;
+}
+.still {
+  position: absolute;
+  inset: 0;
+  background: center/contain no-repeat;
+}
+.still .message {
+  top: 10%;
+}
+.gallery h1 {
+  position: absolute;
+  top: calc(24px + env(safe-area-inset-top));
+  left: calc(28px + env(safe-area-inset-left));
+  font:
+    normal 25px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  text-shadow:
+    0 1px 5px #000a,
+    0 0 18px #0006;
+  pointer-events: none;
+}
+.gallery nav,
+.message {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(155deg, #ffffff29, transparent 50%, #fff1), #24201c99;
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid #ffffff59;
+  box-shadow:
+    inset 0 1px 1px #fff6,
+    inset 0 -1px 2px #fff3,
+    0 6px 26px #0003;
+  border-radius: 50px;
+  text-shadow: 0 1px 4px #0006;
+}
+.gallery nav {
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  padding: 6px;
+  gap: 6px;
+}
+.gallery button {
+  cursor: pointer;
+  border-radius: 40px;
+  min-width: 48px;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.gallery nav button:nth-child(2) {
+  width: 122px;
+}
+.gallery svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gallery button:hover {
+  background: #fff2;
+}
+.gallery button:active {
+  background: #fff4;
+}
+.gallery button:focus-visible {
+  outline: 2px solid white;
+}
+.gallery small {
+  display: block;
+  font:
+    11px var(--font-departure-mono),
+    monospace;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+.message {
+  top: 46%;
+  padding: 10px 22px;
+  font-size: 14px;
+  gap: 12px;
+  width: max-content;
+  max-width: 94%;
+}
+.message button {
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery * {
+    transition: none;
+  }
+}
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(102px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  font-size: 14px;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 12px #000;
+  pointer-events: none;
+  animation: dismiss 500ms 3s forwards;
+}
+@keyframes dismiss {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation-duration: 0s;
+  }
+}
+@media (max-height: 500px) {
+  .hint {
+    display: none;
+  }
+  .gallery nav {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}
