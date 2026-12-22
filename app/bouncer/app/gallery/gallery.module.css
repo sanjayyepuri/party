@@ -1,3 +1,10 @@
+/* Safari samples the page background for its own toolbar areas. */
+html:has(.gallery) {
+  background: #aa9982;
+}
+body:has(.gallery)::before {
+  display: none;
+}
 body:has(.gallery) {
   margin: 0;
   max-width: none;
@@ -14,7 +21,7 @@ body:has(.gallery) main :is(aside, footer, h1):not(.gallery *) {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #181715;
+
   color: white;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   user-select: none;
@@ -53,6 +60,7 @@ body:has(.gallery) main :is(aside, footer, h1):not(.gallery *) {
   pointer-events: none;
 }
 .gallery nav,
+.gallery .fullscreen,
 .message {
   position: absolute;
   left: 50%;
@@ -162,4 +170,15 @@ body:has(.gallery) main :is(aside, footer, h1):not(.gallery *) {
   .gallery nav {
     bottom: calc(8px + env(safe-area-inset-bottom));
   }
+}
+
+.gallery .fullscreen {
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(20px + env(safe-area-inset-right));
+  left: auto;
+  transform: none;
+  display: grid;
+}
+.gallery:fullscreen {
+  background: #aa9982;
 }
