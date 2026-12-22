@@ -3,20 +3,27 @@ import { useEffect, useRef, useState } from "react";
 import { step, stops, type Stop } from "./tour";
 import styles from "./gallery.module.css";
 
-import { createViewer } from "./viewer";
+import { createViewer, type Status } from "./viewer";
 
-function Panorama({ stop, reset }: { stop: Stop; reset: number }) {
+function SplatScene({ stop, reset }: { stop: Stop; reset: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const viewer = useRef<ReturnType<typeof createViewer>>(null);
-  const loaded = useRef<string>("");
-  const [status, setStatus] = useState<
-    "loading" | "ready" | "failed" | "still"
-  >("loading");
+  const [status, setStatus] = useState<Status>("loading");
   const [retry, setRetry] = useState(0);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   useEffect(() => {
     const node = canvas.current!;
-    const scene = createViewer(node);
+    let scene: ReturnType<typeof createViewer>;
+    try {
+      scene = createViewer(node, setStatus);
+    } catch (error) {
+      console.error(error);
+      scene = null;
+    }
+    if (!scene) {
+      queueMicrotask(() => setStatus("still"));
+      return;
+    }
     viewer.current = scene;
     function lost() {
       viewer.current = null;
@@ -37,44 +44,11 @@ function Panorama({ stop, reset }: { stop: Stop; reset: number }) {
       node.removeEventListener("webglcontextlost", lost);
       window.removeEventListener("keydown", key);
       scene?.dispose();
-      loaded.current = "";
+      viewer.current = null;
     };
-  }, []);
+  }, [retry]);
   useEffect(() => {
-    const scene = viewer.current;
-    let canceled = false;
-    async function load() {
-      if (!scene) {
-        setStatus("still");
-        return;
-      }
-      if (loaded.current === stop.eye) {
-        scene.show(stop);
-        setStatus("ready");
-        return;
-      }
-      setStatus("loading");
-      try {
-        const images = await Promise.all(
-          Array.from({ length: 6 }, async (_, i) => {
-            const image = new Image();
-            image.src = `/lantern-local/${stop.eye}-${i}.webp`;
-            await image.decode();
-            return image;
-          })
-        );
-        if (canceled || !viewer.current) return;
-        scene.show(stop, images);
-        loaded.current = stop.eye;
-        setStatus("ready");
-      } catch {
-        if (!canceled) setStatus("failed");
-      }
-    }
-    void load();
-    return () => {
-      canceled = true;
-    };
+    viewer.current?.show(stop);
   }, [stop, reset, retry]);
   return (
     <>
@@ -103,7 +77,7 @@ function Panorama({ stop, reset }: { stop: Stop; reset: number }) {
         <div
           className={styles.still}
           style={{
-            backgroundImage: `url(/lantern-local/${stop.eye}-${stop.name === "Window" || stop.name === "Corner" ? 1 : 0}.webp)`,
+            backgroundImage: `url(/lantern-local/${stop.name.toLowerCase()}.webp)`,
           }}
         >
           <p className={styles.message}>Still view · WebGL 2 unavailable</p>
@@ -117,7 +91,14 @@ function Panorama({ stop, reset }: { stop: Stop; reset: number }) {
       {status === "failed" && (
         <div className={styles.message} role="alert">
           This view couldn’t load.{" "}
-          <button onClick={() => setRetry((r) => r + 1)}>Try again</button>
+          <button
+            onClick={() => {
+              setStatus("loading");
+              setRetry((r) => r + 1);
+            }}
+          >
+            Try again
+          </button>
         </div>
       )}
     </>
@@ -144,7 +125,7 @@ export default function Gallery() {
       aria-label="Lantern Alley gallery"
       aria-describedby="controls"
     >
-      <Panorama stop={stop} reset={reset} />
+      <SplatScene stop={stop} reset={reset} />
       <h1>Lantern Alley</h1>
       <p className={styles.hint} aria-hidden="true">
         Drag to look around
