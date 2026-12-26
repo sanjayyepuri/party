@@ -21,7 +21,7 @@ export default async function NewYearsEvePage() {
   });
   if (!session) {
     if (process.env.VERCEL_ENV === "preview" &&
-        process.env.VERCEL_GIT_COMMIT_REF === "new-years-eve-2026") return <InvitationPreview />;
+        process.env.VERCEL_GIT_COMMIT_REF === "ascii-fireworks") return <InvitationPreview />;
     redirect("/");
   }
 

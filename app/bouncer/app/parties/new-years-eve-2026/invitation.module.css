@@ -69,37 +69,8 @@
 }
 
 .fireworks pre {
-  position: absolute;
-  font: 600 2.7cqw/1 monospace;
+  margin: 0;
+  text-align: center;
+  font: 600 2.65cqw/1 monospace;
   white-space: pre;
-  left: 31%;
-  top: 0;
-}
-
-.fireworks pre:first-child {
-  font-size: 1.8cqw;
-  left: 2%;
-  top: 31%;
-  animation-delay: -1.3s;
-}
-
-.fireworks pre:last-child {
-  font-size: 2cqw;
-  left: 72%;
-  top: 19%;
-  animation-delay: -2.6s;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .fireworks pre {
-    animation: burst 3.9s linear infinite;
-  }
-}
-
-@keyframes burst {
-  0% { transform: translateY(30%) scale(.08); opacity: 0; }
-  6% { transform: scale(.15); opacity: 1; }
-  18% { transform: scale(.85); }
-  34% { transform: scale(1); opacity: 1; }
-  76%, 100% { transform: translateY(9%) scale(1.05); opacity: 0; }
 }
