@@ -86,7 +86,7 @@ it("uses authenticated party data and creates an RSVP only on response", async (
     screen.getByText(/Happy New Year.*Please come/)
   ).toBeInTheDocument();
   expect(screen.getByText(/December 31.*9:00 PM EST/)).toBeInTheDocument();
-  expect(document.querySelectorAll("pre")).toHaveLength(3);
+  expect(document.querySelectorAll("pre")).toHaveLength(1);
   expect(screen.getByText(guest.user_name!)).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: party.location }));
@@ -144,7 +144,7 @@ it("shows only draft copy to signed-out preview visitors", async () => {
   const env = jest.replaceProperty(process, "env", {
     ...process.env,
     VERCEL_ENV: "preview",
-    VERCEL_GIT_COMMIT_REF: "new-years-eve-2026",
+    VERCEL_GIT_COMMIT_REF: "ascii-fireworks",
   });
   try {
     getSession.mockResolvedValue(null);

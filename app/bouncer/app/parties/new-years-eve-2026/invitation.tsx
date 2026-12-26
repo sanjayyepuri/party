@@ -55,7 +55,7 @@ export function InvitationPreview() {
   return (
     <Invitation party={{
       name: "New Year’s Eve",
-      description: "Come count down the last ten seconds of 2026 with me.",
+      description: "What a fucking year. Time to send it off.",
       location: "To be announced",
       time: "2027-01-01T02:00:00Z",
     }}>

@@ -4,7 +4,7 @@ import { LoginButton } from "@/components/auth/login-button";
 export default async function HomePage() {
   if (
     process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "new-years-eve-2026"
+    process.env.VERCEL_GIT_COMMIT_REF === "ascii-fireworks"
   ) {
     return <InvitationPreview />;
   }
