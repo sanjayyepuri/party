@@ -97,7 +97,7 @@ export function RegisterForm() {
         return;
       }
 
-      // Move to OTP verification step only if email was sent successfully
+      // Move to OTP verification step after the request is accepted
       setStep("otp");
       setLoading(false);
     } catch (err) {
@@ -348,7 +348,7 @@ export function RegisterForm() {
           </button>
 
           <p className="text-sm text-gray-600 text-center">
-            We&apos;ll send a verification code to your email address.
+            Registration is invite-only. Use the email address you were invited with.
           </p>
         </form>
       )}
@@ -357,8 +357,8 @@ export function RegisterForm() {
         <form onSubmit={handleOtpSubmit} className="space-y-4">
           <div>
             <p className="text-sm text-gray-600 mb-4">
-              We&apos;ve sent a verification code to <strong>{email}</strong>.
-              Please enter it below.
+              If <strong>{email}</strong> is invited or already registered,
+              you’ll receive a verification code. Enter it below.
             </p>
             <label htmlFor="otp" className="block text-sm font-medium mb-1">
               Verification Code

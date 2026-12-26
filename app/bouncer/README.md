@@ -43,10 +43,9 @@ Each party deployment implements completely custom React components that consume
 
 ### Testing the Flow
 
-The application includes mock data for development:
-
-- Use invitation code `SUNSET24` to test the complete flow
-- Try phone number `+15551234567` to test returning guest functionality
+Set the server-only `INVITED_EMAILS` in `.env.local` to a test mailbox you control.
+Restart the app and register with that email. Run `node --test tests/registration.mjs`
+on Node 22.18+ to test the policy in memory without sending email.
 
 ## Project Structure
 
@@ -92,6 +91,14 @@ All deployments consume the same backend API but render with completely differen
 - `PARTY_TIMEZONE`: IANA timezone used to display event times in party notification emails (optional, defaults to `America/New_York`).
 
 ## Authentication
+
+New accounts require a verified email on the server-only `INVITED_EMAILS` list.
+Set it in Vercel for each environment, for example
+`guest@example.com,friend@example.org`, and redeploy after changes. Keep real
+addresses out of source control. Matching ignores case and surrounding spaces.
+An empty or missing list closes registration. Existing guests can still sign in.
+Removing an email prevents future registration but does not revoke an account.
+Invitations grant site-wide access. Share the registration link separately.
 
 The application uses Better Auth with the following authentication methods:
 

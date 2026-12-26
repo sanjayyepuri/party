@@ -1,3 +1,4 @@
+import { registrationPolicy } from "./registration-policy";
 import { betterAuth } from "better-auth";
 import { passkey } from "@better-auth/passkey";
 import { emailOTP } from "better-auth/plugins";
@@ -22,6 +23,7 @@ const rpName = getRpName();
 const passkeyOrigin = getPasskeyOrigin();
 
 export const auth = betterAuth({
+  ...registrationPolicy,
   database: new Pool({
     connectionString: process.env.NEON_POSTGRES_URL,
   }),
