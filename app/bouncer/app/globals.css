@@ -39,18 +39,10 @@ body {
   min-height: 100vh;
 }
 
-/* Vibrant asymmetric tie-dye gradient */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
-
+/* Safari can expose the root canvas behind its translucent toolbars. */
+html {
   /* Layered radial gradients for tie-dye effect */
-  background:
+  --tie-dye:
     radial-gradient(
       circle at 15% 25%,
       var(--tiedye-purple) 0%,
@@ -78,21 +70,37 @@ body::before {
     ),
     linear-gradient(135deg, #fef3c7 0%, #fce7f3 50%, #ddd6fe 100%);
 
+  background: var(--tie-dye);
+  background-size: 120lvw 120lvh;
+}
+
+body > main {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  margin-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
+/* Keep both layers full size as the browser controls expand and collapse. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  min-width: 100lvw;
+  min-height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background: var(--tie-dye);
   background-size: 120% 120%;
   animation: tiedye-drift 25s ease-in-out infinite alternate;
 }
 
 /* Film grain overlay using SVG noise */
 body::after {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
   opacity: 0.5;
-  pointer-events: none;
 
   /* SVG noise for authentic film grain */
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");

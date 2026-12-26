@@ -1,7 +1,14 @@
+import type { Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "./components/navbar";
 import Footer from "./components/footer";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 const departureMono = localFont({
   src: [
