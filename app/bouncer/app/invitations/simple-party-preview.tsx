@@ -9,11 +9,11 @@ export function SimplePartyPreview({ party }: SimplePartyPreviewProps) {
   return (
     <>
       <div
-        className="absolute inset-0 z-0 flex flex-col bg-white text-black"
+        className="@container absolute inset-0 z-0 flex flex-col bg-white text-black"
         aria-hidden="true"
       >
         <div className="flex min-h-0 flex-1 flex-col justify-between px-3 py-4 md:px-4 md:py-5">
-          <p className="text-[32px] font-bold uppercase leading-[0.76] tracking-[-0.1em] md:text-[39px]">
+          <p className="text-[min(17cqw,32px)] font-bold uppercase leading-[0.76] tracking-[-0.1em] md:text-[min(17cqw,39px)]">
             Keep
             <br />
             It

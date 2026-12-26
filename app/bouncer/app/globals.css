@@ -41,6 +41,7 @@ body {
 
 /* Safari can expose the root canvas behind its translucent toolbars. */
 html {
+  --grain: url("data:image/svg+xml,%3Csvg width='250' height='250' viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect opacity='0.5' width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   /* Layered radial gradients for tie-dye effect */
   --tie-dye:
     radial-gradient(
@@ -100,16 +101,29 @@ body::before {
 
 /* Film grain overlay using SVG noise */
 body::after {
-  opacity: 0.5;
-
-  /* SVG noise for authentic film grain */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-image: var(--grain);
   background-repeat: repeat;
   background-size: 250px 250px;
   mix-blend-mode: overlay;
 
   /* Add subtle vignette effect */
   box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.05);
+}
+
+/* iOS composites fixed layers separately from the page under its toolbars.
+   Paint the grain and color together across the entire scrolling canvas. */
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  html {
+    background-image: var(--grain), var(--tie-dye);
+    background-size: auto;
+    background-blend-mode: overlay, normal, normal, normal, normal, normal,
+      normal, normal, normal, normal, normal;
+  }
+
+  body::before,
+  body::after {
+    content: none;
+  }
 }
 
 /* Subtle tie-dye drift animation */

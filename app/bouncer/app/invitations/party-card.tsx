@@ -24,7 +24,7 @@ export function PartyCard({ party }: PartyCardProps) {
     hasSimplePreview || hasFallPreview || hasBirthdayPreview || hasNewYearPreview;
 
   return (
-    <div className="group w-[clamp(180px,42vw,240px)] flex-shrink-0">
+    <div className="group w-[min(240px,calc(50%_-_0.5rem))] md:w-[min(240px,calc(50%_-_0.75rem))] flex-shrink-0">
       <Link href={`/parties/${party.slug}`} className="block" prefetch={true}>
         <div className="relative w-full backdrop-blur-md rounded-lg p-4 md:p-6 border-2 border-black transition-all duration-300 group-hover:border-black cursor-pointer flex flex-col overflow-hidden aspect-[3/4]">
           {/* Canvas preview for receipt-style invites */}

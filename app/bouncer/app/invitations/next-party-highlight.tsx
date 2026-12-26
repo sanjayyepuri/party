@@ -27,7 +27,7 @@ export function NextPartyHighlight({ party }: NextPartyHighlightProps) {
     <div className="mb-4 md:mb-8">
       <div className="flex gap-4 md:gap-6 items-start">
         {/* Card - same size as other cards */}
-        <div className="w-[clamp(180px,42vw,240px)] flex-shrink-0">
+        <div className="w-[min(240px,calc(50%_-_0.5rem))] md:w-[min(240px,calc(50%_-_0.75rem))] flex-shrink-0">
           <Link
             href={`/parties/${party.slug}`}
             className="block"
