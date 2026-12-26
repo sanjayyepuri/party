@@ -1,9 +1,13 @@
+import type { Viewport } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { fetchParties } from "@/lib/api-client";
 import type { Party } from "@/lib/types";
 import { InvitationsContent } from "./invitations-content";
+
+// Match the solid toolbar edges in globals.css.
+export const viewport: Viewport = { themeColor: "#e4d9f5" };
 
 export default async function InvitationsPage() {
   // Check if user is authenticated
