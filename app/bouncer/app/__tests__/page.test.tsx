@@ -28,6 +28,6 @@ describe("HomePage", () => {
         /away from the noise of social media, built for the moments/i
       )
     ).toBeInTheDocument();
-    expect(screen.getByText(/not for the masses/i)).toBeInTheDocument();
+    expect(screen.queryByText(/not for the masses/i)).not.toBeInTheDocument();
   });
 });
