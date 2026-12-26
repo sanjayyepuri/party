@@ -5,6 +5,7 @@ import { CloudCanvas } from "@/lib/webgl/cloud-canvas";
 import { LocalDateTime } from "@/app/components/local-date-time";
 import { SimplePartyPreview } from "./simple-party-preview";
 import { FallPartyPreview } from "./fall-party-preview";
+import { NewYearPreview } from "./new-year-preview";
 import { BirthdayPartyPreview } from "./birthday-party-preview";
 
 interface NextPartyHighlightProps {
@@ -18,8 +19,9 @@ export function NextPartyHighlight({ party }: NextPartyHighlightProps) {
   const hasSimplePreview = party.slug === "keep-it-simple-stupid-2026";
   const hasFallPreview = party.slug === "time-to-fall-2026";
   const hasBirthdayPreview = party.slug === "twenty-eighth-birthday";
+  const hasNewYearPreview = party.slug === "new-years-eve-2026";
   const hasCustomPreview =
-    hasSimplePreview || hasFallPreview || hasBirthdayPreview;
+    hasSimplePreview || hasFallPreview || hasBirthdayPreview || hasNewYearPreview;
 
   return (
     <div className="mb-4 md:mb-8">
@@ -50,6 +52,7 @@ export function NextPartyHighlight({ party }: NextPartyHighlightProps) {
               {hasSimplePreview && <SimplePartyPreview party={party} />}
               {hasFallPreview && <FallPartyPreview party={party} />}
               {hasBirthdayPreview && <BirthdayPartyPreview party={party} />}
+              {hasNewYearPreview && <NewYearPreview party={party} />}
 
               {/* Content */}
               <div
