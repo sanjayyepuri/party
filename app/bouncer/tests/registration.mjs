@@ -5,16 +5,12 @@ import { emailOTP } from "better-auth/plugins";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { registrationPolicy } from "../lib/registration-policy.ts";
 
-test("registration requires an invitation, returning guests do not", async (t) => {
-  const original = process.env.INVITED_EMAILS;
-  t.after(() => {
-    if (original === undefined) delete process.env.INVITED_EMAILS;
-    else process.env.INVITED_EMAILS = original;
-  });
+test("registration requires an invitation, returning guests do not", async () => {
+  const invited = new Set();
   const db = { user: [], account: [], session: [], verification: [] };
   const messages = [];
   const auth = betterAuth({
-    ...registrationPolicy,
+    ...registrationPolicy(async (email) => invited.has(email)),
     baseURL: "http://localhost:3000",
     secret: "only-for-this-isolated-memory-adapter-test",
     database: memoryAdapter(db),
@@ -34,24 +30,23 @@ test("registration requires an invitation, returning guests do not", async (t) =
   };
 
   const guest = "guest@example.org";
-  delete process.env.INVITED_EMAILS;
   assert.deepEqual(await request(guest), { success: true });
-  process.env.INVITED_EMAILS = "other@example.org, Guest@Example.org ";
+  invited.add(guest);
   await request("guest@example.org.invalid");
   assert.equal(messages.length, 0);
   assert.equal(db.verification.length, 0);
 
-  await request(guest);
+  await request("Guest@Example.org");
   assert.equal(messages.length, 1);
-  process.env.INVITED_EMAILS = "";
+  invited.delete(guest);
   await assert.rejects(verify(), { status: "FORBIDDEN" });
   assert.equal(db.user.length, 0);
   assert.equal(db.session.length, 0);
 
-  process.env.INVITED_EMAILS = "other@example.org, Guest@Example.org ";
+  invited.add(guest);
   await request(guest);
   assert.equal((await verify()).user.email, guest);
-  delete process.env.INVITED_EMAILS;
+  invited.clear();
   await request(guest);
   assert.equal(messages.length, 3);
   assert.equal((await verify()).user.email, guest);

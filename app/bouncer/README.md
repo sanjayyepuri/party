@@ -43,8 +43,8 @@ Each party deployment implements completely custom React components that consume
 
 ### Testing the Flow
 
-Set the server-only `INVITED_EMAILS` in `.env.local` to a test mailbox you control.
-Restart the app and register with that email. Run `node --test tests/registration.mjs`
+Add a test mailbox to the development database as described under Authentication.
+Register with that email. Run `node --test tests/registration.mjs`
 on Node 22.18+ to test the policy in memory without sending email.
 
 ## Project Structure
@@ -92,13 +92,24 @@ All deployments consume the same backend API but render with completely differen
 
 ## Authentication
 
-New accounts require a verified email on the server-only `INVITED_EMAILS` list.
-Set it in Vercel for each environment, for example
-`guest@example.com,friend@example.org`, and redeploy after changes. Keep real
-addresses out of source control. Matching ignores case and surrounding spaces.
-An empty or missing list closes registration. Existing guests can still sign in.
-Removing an email prevents future registration but does not revoke an account.
-Invitations grant site-wide access. Share the registration link separately.
+Apply `migrations/2026-12-26T16-30-00.invited-emails.sql` to each database
+before deploying. New accounts require a verified email in `public.invited_emails`.
+Add an invitation in the appropriate database and share `/auth/registration` separately.
+
+```sql
+INSERT INTO public.invited_emails (email)
+VALUES (lower(btrim('guest@example.org'))) ON CONFLICT DO NOTHING;
+```
+
+Revoke an unused invitation with the following query.
+
+```sql
+DELETE FROM public.invited_emails WHERE email = lower(btrim('guest@example.org'));
+```
+
+Changes apply immediately, including to pending codes. An empty table closes
+registration. Existing guests keep site-wide access even if their invitation
+is removed. Keep real guest emails out of source control.
 
 The application uses Better Auth with the following authentication methods:
 
