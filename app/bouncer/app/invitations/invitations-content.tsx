@@ -39,7 +39,7 @@ export function InvitationsContent({
   });
 
   return (
-    <div className="">
+    <div data-invitations="">
       <div className="flex-1">
         <h1 className="lowercase text-3xl md:text-4xl mb-3 md:mb-6">
           hey {userName}.

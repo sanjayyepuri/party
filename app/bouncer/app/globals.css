@@ -126,6 +126,38 @@ body::after {
   }
 }
 
+/* Safari can sample a solid edge when the document runs out beneath
+   its controls. Keep the fade behind the content and out of scroll layout. */
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  html:has([data-invitations]) {
+    --toolbar-color: #e4d9f5;
+    background-color: var(--toolbar-color);
+  }
+
+  body:has([data-invitations])::before,
+  body:has([data-invitations])::after {
+    content: "";
+    min-width: 0;
+    min-height: 0;
+    background: var(--toolbar-color);
+    animation: none;
+    mix-blend-mode: normal;
+    transform: none;
+  }
+
+  body:has([data-invitations])::before {
+    inset: auto 0 -8px;
+    height: 16px;
+    box-shadow: 0 -12px 32px 12px var(--toolbar-color);
+  }
+
+  body:has([data-invitations])::after {
+    inset: 0 -8px 0 auto;
+    width: 16px;
+    box-shadow: -8px 0 24px 8px var(--toolbar-color);
+  }
+}
+
 /* Subtle tie-dye drift animation */
 @keyframes tiedye-drift {
   0% {
