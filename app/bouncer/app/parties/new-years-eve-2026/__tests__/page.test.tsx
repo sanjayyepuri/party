@@ -139,3 +139,21 @@ it("reports a failed guest read without creating an RSVP", async () => {
   );
   expect(fetchRsvpClient).not.toHaveBeenCalled();
 });
+
+it("shows only draft copy to signed-out preview visitors", async () => {
+  const env = jest.replaceProperty(process, "env", {
+    ...process.env,
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_REF: "new-years-eve-2026",
+  });
+  try {
+    getSession.mockResolvedValue(null);
+    render(await NewYearsEvePage());
+    expect(screen.getByText("New Year’s Eve")).toBeInTheDocument();
+    expect(screen.getByText(/RSVPs are closed/)).toBeInTheDocument();
+    expect(fetchPartyBySlug).not.toHaveBeenCalled();
+    expect(fetchPartyRsvps).not.toHaveBeenCalled();
+  } finally {
+    env.restore();
+  }
+});
