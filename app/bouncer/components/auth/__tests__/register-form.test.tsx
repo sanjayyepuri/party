@@ -80,7 +80,7 @@ describe("RegisterForm", () => {
     it("renders the description text", () => {
       render(<RegisterForm />);
       expect(
-        screen.getByText(/We'll send a verification code/i)
+        screen.getByText(/Registration is invite-only/i)
       ).toBeInTheDocument();
     });
 
@@ -450,7 +450,7 @@ describe("RegisterForm", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/We've sent a verification code/i)
+          screen.getByText(/is invited or already registered/i)
         ).toBeInTheDocument();
         expect(screen.getByLabelText(/verification code/i)).toBeInTheDocument();
       });

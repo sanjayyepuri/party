@@ -43,10 +43,9 @@ Each party deployment implements completely custom React components that consume
 
 ### Testing the Flow
 
-The application includes mock data for development:
-
-- Use invitation code `SUNSET24` to test the complete flow
-- Try phone number `+15551234567` to test returning guest functionality
+Add a test mailbox to the development database as described under Authentication.
+Register with that email. Run `node --test tests/registration.mjs`
+on Node 22.18+ to test the policy in memory without sending email.
 
 ## Project Structure
 
@@ -92,6 +91,25 @@ All deployments consume the same backend API but render with completely differen
 - `PARTY_TIMEZONE`: IANA timezone used to display event times in party notification emails (optional, defaults to `America/New_York`).
 
 ## Authentication
+
+Apply `migrations/2026-12-26T16-30-00.invited-emails.sql` to each database
+before deploying. New accounts require a verified email in `public.invited_emails`.
+Add an invitation in the appropriate database and share `/auth/registration` separately.
+
+```sql
+INSERT INTO public.invited_emails (email)
+VALUES (lower(btrim('guest@example.org'))) ON CONFLICT DO NOTHING;
+```
+
+Revoke an unused invitation with the following query.
+
+```sql
+DELETE FROM public.invited_emails WHERE email = lower(btrim('guest@example.org'));
+```
+
+Changes apply immediately, including to pending codes. An empty table closes
+registration. Existing guests keep site-wide access even if their invitation
+is removed. Keep real guest emails out of source control.
 
 The application uses Better Auth with the following authentication methods:
 

@@ -1,3 +1,4 @@
+import { registrationPolicy } from "./registration-policy";
 import { betterAuth } from "better-auth";
 import { passkey } from "@better-auth/passkey";
 import { emailOTP } from "better-auth/plugins";
@@ -21,9 +22,18 @@ const rpID = getRpID();
 const rpName = getRpName();
 const passkeyOrigin = getPasskeyOrigin();
 
+const database = new Pool({
+  connectionString: process.env.NEON_POSTGRES_URL,
+});
+
 export const auth = betterAuth({
-  database: new Pool({
-    connectionString: process.env.NEON_POSTGRES_URL,
+  database,
+  ...registrationPolicy(async (email) => {
+    const result = await database.query(
+      "SELECT 1 FROM public.invited_emails WHERE email = $1",
+      [email]
+    );
+    return result.rowCount === 1;
   }),
   plugins: [
     passkey({
