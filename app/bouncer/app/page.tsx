@@ -1,6 +1,14 @@
+import { InvitationPreview } from "./parties/new-years-eve-2026/invitation";
 import { LoginButton } from "@/components/auth/login-button";
 
 export default async function HomePage() {
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "new-years-eve-2026"
+  ) {
+    return <InvitationPreview />;
+  }
+
   return (
     <div>
       <h1 className="tracking-tighter uppercase font-semibold text-4xl mb-3">

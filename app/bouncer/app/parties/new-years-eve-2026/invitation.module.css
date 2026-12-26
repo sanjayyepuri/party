@@ -1,0 +1,105 @@
+:global(body):has(.invitation) {
+  overflow: hidden;
+  background: #fff;
+}
+
+:global(main):has(.invitation) {
+  visibility: hidden;
+}
+
+.invitation,
+.systemTypography {
+  font-family: system-ui, sans-serif;
+}
+
+.invitation {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: safe center;
+  overflow: auto;
+  visibility: visible;
+  background: #fff;
+  color: #000;
+  padding: clamp(1.5rem, 8vw, 7rem);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.copy {
+  width: min(100%, 35rem);
+  margin-inline: auto;
+}
+
+.copy h1 {
+  font-size: clamp(1.65rem, 5vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin-top: 1rem;
+  white-space: pre-line;
+}
+
+.details {
+  margin-block: clamp(2.75rem, 5vh, 3rem) 2rem;
+}
+
+.response {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(2.75rem, 5vh, 3rem);
+}
+
+.response button:disabled {
+  background: black;
+  color: white;
+}
+
+.fireworks {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 3 / 1;
+  margin-bottom: 1rem;
+  color: black;
+  user-select: none;
+}
+
+.fireworks pre {
+  position: absolute;
+  font: 600 2.7cqw/1 monospace;
+  white-space: pre;
+  left: 31%;
+  top: 0;
+}
+
+.fireworks pre:first-child {
+  font-size: 1.8cqw;
+  left: 2%;
+  top: 31%;
+  animation-delay: -1.3s;
+}
+
+.fireworks pre:last-child {
+  font-size: 2cqw;
+  left: 72%;
+  top: 19%;
+  animation-delay: -2.6s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fireworks pre {
+    animation: burst 3.9s linear infinite;
+  }
+}
+
+@keyframes burst {
+  0% { transform: translateY(30%) scale(.08); opacity: 0; }
+  6% { transform: scale(.15); opacity: 1; }
+  18% { transform: scale(.85); }
+  34% { transform: scale(1); opacity: 1; }
+  76%, 100% { transform: translateY(9%) scale(1.05); opacity: 0; }
+}
