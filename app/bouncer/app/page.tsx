@@ -33,10 +33,6 @@ export default async function HomePage() {
         This is a space for my friends, away from the noise of social media,
         built for the moments that actually matter.
       </p>
-      <p className="mb-5">
-        Not for the masses. For a hyperlocal group of people who show up when
-        there is something to make happen.
-      </p>
       <p className="mb-5">An open invitation to the next mission.</p>
       <div className="mt-8">
         <LoginButton />
