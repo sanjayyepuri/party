@@ -62,7 +62,7 @@ it("links back to the invitation list", async () => {
 it("uses the updated address and description without adding a venue", async () => {
   const updatedParty = {
     ...party,
-    location: "60 Duffield Street, Apt. 7M, Brooklyn, NY 11201",
+    location: "123 Example Street, Unit 4, Example City",
     description:
       "Start at my place at 9 PM. We'll head to Augurs Well afterwards.",
   };
