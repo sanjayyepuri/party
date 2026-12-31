@@ -1,0 +1,9 @@
+{
+  "name": "Lantern Alley",
+  "short_name": "Lantern Alley",
+  "start_url": "/gallery",
+  "scope": "/gallery",
+  "display": "standalone",
+  "background_color": "#aa9982",
+  "theme_color": "#aa9982"
+}
