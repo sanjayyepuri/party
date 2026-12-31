@@ -9,6 +9,9 @@ interface CalendarFeedControlsProps {
   description?: string;
 }
 
+const actionClasses =
+  "flex min-h-11 items-center justify-center rounded px-2 py-2 text-center text-sm";
+
 function toWebcalUrl(url: string): string {
   return url.replace(/^https?:/, "webcal:");
 }
@@ -96,29 +99,32 @@ export function CalendarFeedControls({
       <p className="text-sm text-black/70 mb-3">{description}</p>
 
       <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {webcalUrl && (
             <a
               href={webcalUrl}
-              className="bg-black text-center text-white px-4 py-2 rounded hover:bg-gray-800 text-sm"
+              aria-label="Subscribe in calendar app"
+              className={`${actionClasses} bg-black text-white hover:bg-gray-800`}
             >
-              Subscribe in calendar app
+              Subscribe
             </a>
           )}
           <a
             href={fullFeedUrl}
             download="party-invitations.ics"
-            className="bg-black/80 text-center text-white px-4 py-2 rounded hover:bg-black text-sm"
+            aria-label="Download invitations"
+            className={`${actionClasses} bg-black/80 text-white hover:bg-black`}
           >
-            Download invitations
+            Download
           </a>
           <button
             type="button"
             onClick={handleRotate}
             disabled={isRotating || isCopying}
-            className="border border-black/30 text-black/70 px-4 py-2 rounded hover:border-black/60 hover:text-black disabled:text-gray-400 disabled:cursor-not-allowed text-sm"
+            aria-label={isRotating ? "Resetting..." : "Reset calendar link"}
+            className={`${actionClasses} border border-black/30 text-black/70 hover:border-black/60 hover:text-black disabled:text-gray-400 disabled:cursor-not-allowed`}
           >
-            {isRotating ? "Resetting..." : "Reset calendar link"}
+            {isRotating ? "Resetting..." : "Reset link"}
           </button>
         </div>
 

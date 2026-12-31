@@ -17,6 +17,20 @@ describe("CalendarFeedControls", () => {
     });
   });
 
+  it("centers the three actions in equal columns on wider screens", () => {
+    render(<CalendarFeedControls initialFeedPath="/feed.ics" />);
+
+    const subscribe = screen.getByRole("link", { name: /subscribe/i });
+    expect(subscribe.parentElement).toHaveClass("grid", "sm:grid-cols-3");
+    for (const action of [
+      subscribe,
+      screen.getByRole("link", { name: /download/i }),
+      screen.getByRole("button", { name: /reset calendar link/i }),
+    ]) {
+      expect(action).toHaveClass("flex", "items-center", "justify-center");
+    }
+  });
+
   it("copies the full calendar feed URL", async () => {
     render(
       <CalendarFeedControls initialFeedPath="/api/bouncer/calendar/feed.ics?token=abc123" />
